@@ -14,7 +14,7 @@
 
 - **穩定核心（`src/core/`）**：存放統一資料契約（`ExpectedManifest`、`BottleView`、`BottleEvidence`、`ReconciliationResult`）以及所有方案共用之退藥單解析、藥典查詢、核對引擎與工作台。不得因單一實驗機構修改核心核對規則。
 - **可插拔策略（`src/strategies/`）**：互斥或待比較的方案一律以統一介面隔離，分為 `acquisition/`（取像策略：平放單拍、手動旋轉、滾筒全圈、滾筒主動／RL，統一輸出 `list[BottleView]`）與 `recognition/`（辨識策略：純 OCR、純 DINO、OCR＋DINO 融合，統一輸出 `BottleEvidence`）。禁止複製整個專案分支來測新方案。
-- **實驗沙盒與紀錄（`experiments/`、`runs/`）**：初期探索原型先放 `experiments/`，驗證有效且納入論文對照後再收斂進 `src/strategies/`；每次實測或消融實驗皆輸出至 `runs/` 並保存完整參數設定（`config.json`）。
+- **實驗沙盒與紀錄（`experiments/`、`runs/`）**：初期探索原型先放 `experiments/`，驗證有效且納入論文對照後再收斂進 `src/strategies/`；原始實拍大圖輸出至 `runs/`（不進 Git），跨主機共用的輕量實驗摘要一律透過 `experiments/log_utils.py` 寫入 `experiments/logs/{return_form,acquisition,recognition,end_to_end}/`（檔名含時間戳與主機名以防推播衝突）。
 - **資產與文件分離**：模型權重／資料庫／資料集置於 `data/`、離線單元測試置於 `tests/`、手冊與報告置於 `docs/`，不與原始碼混放。
 
 ## 3. 醫療安全紅線

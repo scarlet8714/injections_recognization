@@ -1,10 +1,13 @@
 """Cross-host conflict-free lightweight experiment summary logger.
 
-Writes one small JSON summary per experiment into experiments/logs/ using:
-    YYYYMMDD_HHMMSS_<sanitized-hostname>_<tag>.json
+Writes one small JSON summary per experiment into a categorized subfolder:
+    experiments/logs/<category>/YYYYMMDD_HHMMSS_<sanitized-hostname>_<tag>.json
 
-Because each host/run produces its own unique filename, multiple machines
-(Windows dev PC, laptop, Jetson) can commit and push logs without merge conflicts.
+Categories map 1-to-1 to thesis experimental sections:
+    - return_form : return-form parsing & ablation (deskew, cell_crop, MRN, catalog)
+    - acquisition : localization, focus scanning, platform vs roller vs RL
+    - recognition : bottle OCR, catalog lookup, DINO, OCR+DINO fusion
+    - end_to_end  : full pipeline benchmarks & cross-strategy system comparison
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 LOGS_DIR = Path(__file__).resolve().parent / "logs"
+EXPERIMENT_CATEGORIES = ("return_form", "acquisition", "recognition", "end_to_end")
 
 
 def _slug(value: str) -> str:
@@ -26,6 +30,7 @@ def _slug(value: str) -> str:
 
 
 def save_experiment_log(
+    category: str,
     tag: str,
     *,
     config: dict[str, Any],
@@ -34,15 +39,18 @@ def save_experiment_log(
     timestamp: datetime | None = None,
     logs_dir: Path = LOGS_DIR,
 ) -> Path:
-    """Save a lightweight, Git-friendly experiment summary JSON."""
+    """Save a lightweight, Git-friendly experiment summary JSON under its category folder."""
+    if category not in EXPERIMENT_CATEGORIES:
+        raise ValueError(f"Unknown category '{category}'. Expected one of: {EXPERIMENT_CATEGORIES}")
     now = timestamp or datetime.now().astimezone()
     host = _slug(socket.gethostname())
     safe_tag = _slug(tag)
-    filename = f"{now.strftime('%Y%m%d_%H%M%S')}_{host}_{safe_tag}.json"
-    logs_dir.mkdir(parents=True, exist_ok=True)
-    path = logs_dir / filename
+    target_dir = logs_dir / category
+    target_dir.mkdir(parents=True, exist_ok=True)
+    path = target_dir / f"{now.strftime('%Y%m%d_%H%M%S')}_{host}_{safe_tag}.json"
 
     payload = {
+        "category": category,
         "timestamp": now.isoformat(timespec="seconds"),
         "host": socket.gethostname(),
         "platform": f"{platform.system()} {platform.machine()}",
