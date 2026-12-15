@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.tmp
+
+# Runtime outputs & raw captures (kept locally; commit lightweight summaries in experiments/logs/)
+runs/
+
+# Binary model weights & runtime caches (reinstall via: python data/models/setup_models.py)
+data/models/*
+!data/models/README.md
+!data/models/setup_models.py

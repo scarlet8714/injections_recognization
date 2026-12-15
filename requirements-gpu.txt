@@ -1,0 +1,15 @@
+# GPU environment (Windows / Linux x86_64 with NVIDIA CUDA 12.6, Python 3.13)
+# 1) Install PaddlePaddle GPU:
+#    pip install paddlepaddle-gpu==3.3.1 -i https://www.paddlepaddle.org.cn/packages/stable/cu126/
+# 2) Install PyTorch CUDA 12.6:
+#    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+# 3) On Windows, align .venv\Lib\site-packages\nvidia\cudnn\bin\cudnn*64_9.dll with torch\lib\cudnn*64_9.dll
+# 4) Install the core packages below:
+ultralytics>=8.4.0
+paddleocr==3.7.0
+paddlex==3.7.1
+numpy>=1.24,<2.4
+opencv-python>=4.10
+Pillow>=10.0
+PyYAML>=6.0
+matplotlib>=3.9

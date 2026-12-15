@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在瀏覽器開啟 SQLite 資料庫、檢視資料表並執行 SQL 查詢。">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; worker-src blob:">
+  <title>SQLite 查詢工作台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/engine.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-icon"><i class="icon icon-db" aria-hidden="true"></i></span>SQLite</div>
+      <div class="top-actions">
+        <span class="connection" id="connection"><i aria-hidden="true"></i><span id="connection-label">未載入資料庫</span></span>
+        <button class="button button-primary" type="button" id="open-file"><i class="icon icon-folder" aria-hidden="true"></i>開啟資料庫</button>
+        <input type="file" id="file-input" tabindex="-1" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="page-heading">
+      <h1>SQLite 查詢工作台</h1>
+      <p><i class="icon icon-lock" aria-hidden="true"></i>資料庫檔案只在此瀏覽器處理。</p>
+    </div>
+
+    <div class="workspace-grid">
+      <aside class="panel sidebar" aria-labelledby="database-heading">
+        <div class="panel-heading sidebar-heading">
+          <h2 id="database-heading"><i class="icon icon-db" aria-hidden="true"></i>資料庫</h2>
+        </div>
+        <div class="sidebar-content">
+          <div class="file-card">
+            <span class="file-icon"><i class="icon icon-file" aria-hidden="true"></i></span>
+            <div class="file-details">
+              <span id="filename">尚未開啟檔案</span>
+              <span id="filesize">SQLite 資料庫檔案</span>
+            </div>
+          </div>
+          <div class="section-heading"><h3>資料表與檢視</h3><span id="object-count" hidden></span></div>
+          <p class="sidebar-empty" id="sidebar-empty">開啟檔案後即可瀏覽欄位。</p>
+          <ul class="table-list" id="table-list" aria-label="資料表與檢視"></ul>
+          <section id="column-section" class="column-section" aria-labelledby="column-heading" hidden>
+            <div class="section-heading"><h3 id="column-heading">欄位</h3><span id="column-count"></span></div>
+            <ul class="column-list" id="column-list"></ul>
+          </section>
+        </div>
+      </aside>
+
+      <div class="query-workspace">
+        <section class="panel editor-panel" aria-labelledby="editor-heading">
+          <div class="panel-heading editor-heading">
+            <h2 id="editor-heading"><span class="terminal-icon" aria-hidden="true">&gt;_</span>SQL 編輯器</h2>
+            <div class="editor-actions">
+              <button class="button" type="button" id="stop-query" hidden>停止</button>
+              <button class="button button-primary run-button" type="button" id="run-query" disabled><i class="icon icon-play" aria-hidden="true"></i>執行查詢</button>
+            </div>
+          </div>
+          <div class="editor-body">
+            <pre class="line-numbers" id="line-numbers" aria-hidden="true">1</pre>
+            <div class="editor-input">
+              <pre id="highlight" aria-hidden="true"></pre>
+              <textarea id="sql" aria-labelledby="editor-heading" aria-describedby="shortcut" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" placeholder="-- 在此輸入 SQL"></textarea>
+            </div>
+          </div>
+          <div class="editor-footer" id="shortcut"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> <span>+</span> <kbd>Enter</kbd><span class="shortcut-label">執行查詢</span></div>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="result-heading" id="result-panel">
+          <div class="panel-heading result-heading">
+            <h2 id="result-heading"><i class="icon icon-grid" aria-hidden="true"></i>查詢結果</h2>
+            <div class="result-actions">
+              <span id="query-time" class="query-time" hidden></span>
+              <label class="result-select" id="result-select" hidden><span class="sr-only">選擇結果集</span><select id="result-picker"></select></label>
+            </div>
+          </div>
+          <div class="result-body" id="result-body">
+            <div id="drop-area" class="drop-area">
+              <button class="drop-button" id="drop-button" type="button">
+                <span class="drop-icon"><i class="icon icon-file" aria-hidden="true"></i></span>
+                <strong>將 SQLite 檔案拖曳到這裡</strong>
+                <span>或點選檔案 · 支援 .db、.sqlite、.sqlite3</span>
+              </button>
+            </div>
+            <div class="result-message" id="result-message" role="status" hidden></div>
+            <div class="table-scroll" id="table-scroll" role="region" aria-label="查詢結果表格" tabindex="0" hidden>
+              <table class="results-table" id="results-table"></table>
+            </div>
+          </div>
+          <div class="result-footer" id="result-footer" hidden>
+            <span id="row-info" role="status"></span>
+            <div class="pager" id="pager" hidden>
+              <button class="button page-button" type="button" id="previous-page" aria-label="上一頁"><i class="chevron chevron-left" aria-hidden="true"></i></button>
+              <span id="page-info" aria-label="頁數"></span>
+              <button class="button page-button" type="button" id="next-page" aria-label="下一頁"><i class="chevron" aria-hidden="true"></i></button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="sr-only" id="announcement" aria-live="polite"></p>
+  </main>
+  <noscript>請啟用 JavaScript 以執行 SQLite 查詢。</noscript>
+</body>
+</html>

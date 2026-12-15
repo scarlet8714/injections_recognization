@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-15T11:41:30+08:00",
+  "host": "aburu",
+  "platform": "Windows AMD64",
+  "python": "3.13.3",
+  "tag": "ablation-return-form-cell-crop",
+  "config": {
+    "layout": "dot_matrix",
+    "ocr_engine": "ppocrv6_small",
+    "device": "gpu:0",
+    "catalog": "CYCH medicines.sqlite3 (1478 rows)"
+  },
+  "metrics": {
+    "mrn_extracted": "00002345",
+    "items_catalog_matched": "3/3",
+    "actual_qty_read_with_cell_crop": "3/3",
+    "actual_qty_read_without_cell_crop": "2/3"
+  },
+  "notes": "Live camera 1920x1080 capture. Disabling cell_crop caused Line 3 italic '1' to become unread."
+}

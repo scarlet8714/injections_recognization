@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-15T03:10:03+08:00",
+  "host": "aburu",
+  "platform": "Windows AMD64",
+  "python": "3.13.3",
+  "tag": "baseline-warm-gpu-4bottles",
+  "config": {
+    "acquisition": "static_platform",
+    "recognition": "ocr_only",
+    "focus_search": "fast-autofocus",
+    "rotate": 180,
+    "enable_iomin_suppression": true,
+    "device": "gpu:0 (RTX 4060 Ti 16GB)",
+    "catalog": "CYCH medicines.sqlite3 (1478 rows)"
+  },
+  "metrics": {
+    "warmup_seconds": 7.961,
+    "frame_grab_seconds": 0.003,
+    "yolo_detect_seconds": 0.02,
+    "focus_scan_seconds": 4.148,
+    "ocr_4_bottles_seconds": 1.003,
+    "lookup_seconds": 0.565,
+    "total_warm_seconds": 5.739,
+    "bottles_detected": "4/4",
+    "matched": 3,
+    "review": 1,
+    "not_found": 0
+  },
+  "notes": "Bottle 1 (AmoClav 600mg) flagged review(ingredient_match_only)->[0710I]; Bottles 2-4 matched."
+}

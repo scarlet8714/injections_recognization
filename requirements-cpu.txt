@@ -1,0 +1,13 @@
+# CPU-only environment (no NVIDIA GPU required; runs identical code with --device auto/cpu)
+# 1) Install CPU PyTorch:
+#    pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# 2) Install CPU PaddlePaddle + core packages:
+paddlepaddle>=3.2.0
+ultralytics>=8.4.0
+paddleocr==3.7.0
+paddlex==3.7.1
+numpy>=1.24,<2.4
+opencv-python>=4.10
+Pillow>=10.0
+PyYAML>=6.0
+matplotlib>=3.9
