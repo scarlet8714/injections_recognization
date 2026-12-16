@@ -293,7 +293,11 @@ export default function App() {
 
       {/* Top Bar */}
       <header className="sticky top-0 z-20 border-b bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+        <div
+          className={`mx-auto flex items-center justify-between px-6 py-3.5 ${
+            livePreviewUrl ? "max-w-[1680px]" : "max-w-6xl"
+          }`}
+        >
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
               <ClipboardCheck className="h-5 w-5" />
@@ -345,7 +349,11 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-6 py-6">
+      <main
+        className={`mx-auto space-y-5 px-6 py-6 ${
+          livePreviewUrl ? "max-w-[1680px]" : "max-w-6xl"
+        }`}
+      >
         {/* 4-Step Workflow Stepper */}
         <Card>
           <CardContent className="p-4">
@@ -412,10 +420,10 @@ export default function App() {
           </Alert>
         )}
 
-        {/* Main 2-Column Workspace */}
+        {/* Main Responsive Workspace (2 cols on lg, 3 cols on xl with live camera docked on the right) */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left Column: Patient MRN + Flow Control */}
-          <div className="space-y-5 lg:col-span-4">
+          <div className={`space-y-5 lg:col-span-4 ${livePreviewUrl ? "xl:col-span-3" : ""}`}>
             <Card>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
@@ -637,94 +645,104 @@ export default function App() {
             </Card>
           </div>
 
-          {/* Right Column: Live Camera Preview + Medication Quantity Comparison & Alerts */}
-          <div className="space-y-5 lg:col-span-8">
-            {/* Live Camera Preview Card (only shown when backend supports live preview) */}
+          {/* Right Workspace: stacks preview above table on <xl, splits into middle table + right sticky preview on xl+ */}
+          <div
+            className={
+              livePreviewUrl
+                ? "grid grid-cols-1 gap-5 lg:col-span-8 xl:col-span-9 xl:grid-cols-9 xl:items-start"
+                : "space-y-5 lg:col-span-8"
+            }
+          >
+            {/* Live Camera Preview Card (top on <xl, docked sticky on far right on xl+) */}
             {livePreviewUrl && (
-              <Card className="overflow-hidden">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      <Video className="h-4 w-4 text-primary" />
-                      即時鏡頭畫面（USB 相機）
-                    </CardTitle>
-                    <CardDescription>
-                      {stage === "WAITING_FORM"
-                        ? "請將退藥單完整置於畫面中央，再按左側「相機直拍退藥單」"
-                        : stage === "WAITING_BOTTLES"
-                          ? "請將藥瓶正面朝上平放於鏡頭內，再按左側「啟動鏡頭掃描核對」"
-                          : "拍照或逐瓶對焦期間會自動暫停串流並共用同一鏡頭，掃畢自動續播"}
-                    </CardDescription>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {activeStreamSrc ? (
-                      <Badge variant={busy ? "warning" : "success"} className="gap-1.5">
-                        <span
-                          className={`h-2 w-2 rounded-full ${
-                            busy ? "bg-amber-500" : "animate-pulse bg-emerald-500"
-                          }`}
-                        />
-                        {busy ? "對焦掃描中" : "即時串流中"}
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline">預覽已暫停</Badge>
-                    )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={!health}
-                      onClick={() => {
-                        setPreviewEnabled((prev) => {
-                          const next = !prev;
-                          if (next) setPreviewNonce((n) => n + 1);
-                          return next;
-                        });
-                      }}
-                    >
-                      {previewEnabled ? (
-                        <>
-                          <VideoOff className="h-3.5 w-3.5" />
-                          暫停預覽
-                        </>
+              <div className="xl:order-2 xl:col-span-4 xl:sticky xl:top-20">
+                <Card className="overflow-hidden">
+                  <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-3">
+                    <div className="min-w-0">
+                      <CardTitle className="flex items-center gap-2">
+                        <Video className="h-4 w-4 shrink-0 text-primary" />
+                        即時鏡頭畫面（USB 相機）
+                      </CardTitle>
+                      <CardDescription className="mt-1">
+                        {stage === "WAITING_FORM"
+                          ? "請將退藥單完整置於畫面中央，再按左側「相機直拍退藥單」"
+                          : stage === "WAITING_BOTTLES"
+                            ? "請將藥瓶正面朝上平放於鏡頭內，再按左側「啟動鏡頭掃描核對」"
+                            : "拍照或逐瓶對焦期間會自動暫停串流並共用同一鏡頭，掃畢自動續播"}
+                      </CardDescription>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {activeStreamSrc ? (
+                        <Badge variant={busy ? "warning" : "success"} className="gap-1.5">
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              busy ? "bg-amber-500" : "animate-pulse bg-emerald-500"
+                            }`}
+                          />
+                          {busy ? "對焦掃描中" : "即時串流中"}
+                        </Badge>
                       ) : (
-                        <>
-                          <Video className="h-3.5 w-3.5" />
-                          開啟預覽
-                        </>
+                        <Badge variant="outline">預覽已暫停</Badge>
                       )}
-                    </Button>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-slate-950">
-                    {activeStreamSrc ? (
-                      <img
-                        src={activeStreamSrc}
-                        alt="USB 相機即時預覽"
-                        className="h-full w-full object-contain"
-                      />
-                    ) : (
-                      <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-slate-400">
-                        <VideoOff className="h-8 w-8 opacity-60" />
-                        <span>{health ? "即時預覽已暫停，點擊右上角「開啟預覽」恢復" : "等待後端服務連線…"}</span>
-                      </div>
-                    )}
-                    {busy && activeStreamSrc && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-slate-950/55 backdrop-blur-[1px]">
-                        <div className="flex items-center gap-2.5 rounded-lg bg-white/95 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg">
-                          <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                          對焦與辨識中（共用鏡頭，完成後自動恢復即時畫面）
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={!health}
+                        onClick={() => {
+                          setPreviewEnabled((prev) => {
+                            const next = !prev;
+                            if (next) setPreviewNonce((n) => n + 1);
+                            return next;
+                          });
+                        }}
+                      >
+                        {previewEnabled ? (
+                          <>
+                            <VideoOff className="h-3.5 w-3.5" />
+                            暫停預覽
+                          </>
+                        ) : (
+                          <>
+                            <Video className="h-3.5 w-3.5" />
+                            開啟預覽
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="pt-0">
+                    <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-slate-950">
+                      {activeStreamSrc ? (
+                        <img
+                          src={activeStreamSrc}
+                          alt="USB 相機即時預覽"
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-slate-400">
+                          <VideoOff className="h-8 w-8 opacity-60" />
+                          <span>{health ? "即時預覽已暫停，點擊右上角「開啟預覽」恢復" : "等待後端服務連線…"}</span>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                      )}
+                      {busy && activeStreamSrc && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-slate-950/55 backdrop-blur-[1px]">
+                          <div className="flex items-center gap-2.5 rounded-lg bg-white/95 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg">
+                            <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                            對焦與辨識中（完成後自動恢復即時畫面）
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             )}
 
-            {stage === "WAITING_FORM" && !livePreviewUrl && (
+            {/* Medication Quantity Comparison & Alerts Column */}
+            <div className={livePreviewUrl ? "space-y-5 xl:order-1 xl:col-span-5" : "space-y-5"}>
+            {stage === "WAITING_FORM" && (
               <Card className="border-dashed">
-                <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+                <CardContent className="flex flex-col items-center justify-center py-14 text-center">
                   <FileText className="h-12 w-12 text-slate-300" />
                   <h2 className="mt-4 text-lg font-semibold">請放入退藥申請單</h2>
                   <p className="mt-1 max-w-md text-sm text-muted-foreground">
@@ -934,6 +952,7 @@ export default function App() {
                 </CardContent>
               </Card>
             )}
+            </div>
           </div>
         </div>
       </main>
