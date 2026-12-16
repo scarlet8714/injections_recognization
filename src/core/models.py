@@ -254,6 +254,11 @@ class ReconciliationItem:
     expected_qty: int | None
     observed_qty: int
     status: str  # matched | missing | excess | needs_review
+    chinese_name: str | None = None
+    unit: str | None = None
+    dosage_forms: list[str] = field(default_factory=list)
+    matched_bottle_ids: list[int] = field(default_factory=list)
+    reasons: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -269,12 +274,18 @@ class ReconciliationResult:
     wrong_medicines: list[dict[str, Any]] = field(default_factory=list)
     unresolved_bottles: list[dict[str, Any]] = field(default_factory=list)
     requires_review: bool = False
+    summary_status: str = "needs_review"  # matched | matched_with_review | needs_review | discrepancy
+    form_review: list[str] = field(default_factory=list)
+    patient: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "mrn": self.mrn,
             "form_number": self.form_number,
+            "summary_status": self.summary_status,
             "requires_review": self.requires_review,
+            "form_review": list(self.form_review),
+            "patient": self.patient,
             "items": [i.to_dict() for i in self.items],
             "wrong_medicines": self.wrong_medicines,
             "unresolved_bottles": self.unresolved_bottles,

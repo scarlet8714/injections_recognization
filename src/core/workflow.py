@@ -13,9 +13,16 @@ from datetime import datetime
 from pathlib import Path
 
 from src.core.catalog.catalog import BottleLookupConfig, DrugCatalog
-from src.core.models import BottleEvidence, BottleView, ExpectedManifest
+from src.core.mock_his import MockPatientDatabase
+from src.core.models import BottleEvidence, BottleView, ExpectedManifest, ReconciliationResult
 from src.core.ocr.engine import PPOCRv6Engine
-from src.core.paths import DATABASE_PATH, DEFAULT_YOLO_CHECKPOINT, RUNS_DIR
+from src.core.paths import DATABASE_PATH, DEFAULT_YOLO_CHECKPOINT, MOCK_PATIENTS_DB_PATH, RUNS_DIR
+from src.core.reconciliation import (
+    ReconciliationConfig,
+    evidences_from_dict,
+    manifest_from_dict,
+    reconcile,
+)
 from src.core.return_form.config import ReturnFormConfig
 from src.core.return_form.parser import ReturnFormParser
 from src.hardware.camera import UsbCamera, read_image
@@ -92,6 +99,16 @@ class ReturnVerificationWorkflow:
         evidences = self.identify_views(views, artifact_dir=artifact_dir)
         return views, evidences
 
+    def reconcile(
+        self,
+        manifest: ExpectedManifest,
+        evidences: list[BottleEvidence],
+        *,
+        patient_db: MockPatientDatabase | None = None,
+        config: ReconciliationConfig | None = None,
+    ) -> ReconciliationResult:
+        return reconcile(manifest, evidences, patient_db=patient_db, config=config)
+
 
 def _save_run_json(out_path: Path, payload: dict) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -138,6 +155,14 @@ def main(argv: list[str] | None = None) -> int:
     sb.add_argument("--device", default="auto", help="auto | cpu | gpu:0")
     sb.add_argument("--database", type=Path, default=DATABASE_PATH)
     sb.add_argument("--no-iomin", action="store_true", help="Ablation flag: disable IoMin duplicate suppression")
+
+    # 5. reconcile (offline reconciliation between saved form JSON and bottles JSON)
+    rc = sub.add_parser("reconcile", help="Reconcile a parsed return-form JSON against bottle-recognition JSON")
+    rc.add_argument("form_json", type=Path, help="JSON produced by parse-form")
+    rc.add_argument("bottles_json", type=Path, help="JSON produced by identify-scan")
+    rc.add_argument("--patients-db", type=Path, default=MOCK_PATIENTS_DB_PATH)
+    rc.add_argument("--no-patients-db", action="store_true")
+    rc.add_argument("-o", "--output", type=Path)
 
     args = parser.parse_args(argv)
     try:
@@ -224,6 +249,39 @@ def main(argv: list[str] | None = None) -> int:
                     top = ev.candidates[0]
                     top_str = f" -> [{top['drug_serial1']}] {top['drug_cht']} / {top['drug_serial2']}"
                 print(f"  Bottle {ev.bottle_id}: {ev.status} ({ev.reason}){top_str}")
+            return 0
+
+        if args.command == "reconcile":
+            manifest = manifest_from_dict(json.loads(args.form_json.read_text(encoding="utf-8")))
+            evidences = evidences_from_dict(json.loads(args.bottles_json.read_text(encoding="utf-8")))
+            patient_db = (
+                None
+                if args.no_patients_db or not args.patients_db.is_file()
+                else MockPatientDatabase(args.patients_db)
+            )
+            result = reconcile(manifest, evidences, patient_db=patient_db)
+            print(
+                f"MRN={result.mrn} | FormNo={result.form_number} | "
+                f"Status={result.summary_status} | requires_review={result.requires_review}"
+            )
+            if result.patient:
+                p = result.patient
+                print(
+                    f"  Patient: {p['name']} ({p['ward_bed']}) | "
+                    f"HIS return record={'YES' if p['has_his_return_record'] else 'NO'}"
+                )
+            for it in result.items:
+                print(
+                    f"  Line {it.line}: [{it.code}] {it.chinese_name or it.name} | "
+                    f"expected={it.expected_qty} observed={it.observed_qty} -> {it.status}"
+                )
+            if result.wrong_medicines:
+                print(f"  Wrong medicines: {len(result.wrong_medicines)}")
+            if result.unresolved_bottles:
+                print(f"  Unresolved bottles: {len(result.unresolved_bottles)}")
+            if args.output:
+                _save_run_json(args.output, result.to_dict())
+                print(f"Saved: {args.output.resolve()}")
             return 0
 
         return 0
