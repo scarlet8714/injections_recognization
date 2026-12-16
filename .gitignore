@@ -10,3 +10,13 @@ runs/
 data/models/*
 !data/models/README.md
 !data/models/setup_models.py
+
+# Desktop Tauri / React build artifacts
+desktop/node_modules/
+desktop/dist/
+desktop/tsconfig.tsbuildinfo
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+
+# Presentation slides
+docs/presentations/*.pptx
